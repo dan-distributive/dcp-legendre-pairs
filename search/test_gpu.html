@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>lp9p GPU test</title>
+<script src="lp9p-work.js"></script>
+<script>
+/* GPU walk vs CPU reference: every count and pair must match exactly. ?only=117 or ?only=153 */
+const log = (m) => console.log(m);
+(async () => {
+  try {
+    const ad = await navigator.gpu.requestAdapter(); const device = await ad.requestDevice();
+    const info = ad.info || {}; log(`adapter: ${info.vendor} ${info.architecture} ${info.description || ""} fallback=${!!(ad.isFallbackAdapter || info.isFallbackAdapter)}`);
+    const qp = new URLSearchParams(location.search), only = qp.get("only"), cases = [];
+    if (qp.get("cases")) cases.push(...await (await fetch(qp.get("cases"))).json());   // [{ tag, slice, ref }]
+    else {
+    if (only !== "153") for (const r of await (await fetch("ref117.json")).json()) cases.push({ tag: "117 class " + r.cls, slice: { cls: r.cls, p: 13, X: null, Y: null, top: [] }, ref: r, reps: true });
+    if (cases.length) { const reps = (await (await fetch("reps13.txt")).text()).trim().split("\n"); for (const c of cases) [c.slice.X, c.slice.Y] = reps[c.slice.cls].split(" "); }
+    if (only !== "117") for (const r of await (await fetch("ref153.json")).json()) cases.push({ tag: `153 class ${r.slice.cls} top ${r.slice.top.join("")}`, slice: r.slice, ref: r.ref });
+    }
+    let bad = 0, states = 0, pairs = 0; const t0 = performance.now();
+    for (const c of cases) {
+      const t = performance.now(), g = await lp9pWork(c.slice, { device });
+      const same = ["statesSmall", "statesBig", "survSmall", "passBig"].every(k => g[k] === c.ref[k]) && JSON.stringify(g.pairs) === JSON.stringify(c.ref.pairs);
+      states += g.statesSmall + g.statesBig; pairs += g.pairs.length;
+      if (!same || qp.get("cases") || c.slice.p === 17 || c.slice.cls % 25 === 0) log(`${same ? "ok  " : "DIFF"} ${c.tag}: gpu ${JSON.stringify([g.statesSmall, g.statesBig, g.survSmall, g.passBig, g.pairs.length])} ref ${JSON.stringify([c.ref.statesSmall, c.ref.statesBig, c.ref.survSmall, c.ref.passBig, c.ref.pairs.length])} ${(performance.now() - t).toFixed(0)} ms`);
+      if (!same) bad++;
+    }
+    const secs = (performance.now() - t0) / 1000;
+    log(`${cases.length} slices, ${bad} different, ${pairs} pair(s), ${states.toExponential(2)} states in ${secs.toFixed(1)} s (${(states / secs).toExponential(2)}/s)`);
+    log("RESULT " + (bad ? "FAIL" : "PASS"));
+  } catch (e) { log("error " + (e.stack || e)); log("RESULT FAIL"); }
+})();
+</script>

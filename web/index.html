@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legendre Pairs 153</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💎</text></svg>">
+<meta name="description" content="Live progress of the distributed search for a Legendre pair of length 153 on DCP: the explored space, the explorers, the prize pool, and how the search works.">
+<style>
+  :root { --ink: #2e2e2e; --ink2: #6e6e6e; --stone: #b8b2a7; --stone2: #e6e2db; --bronze: #8c7b5e; --slate: #4f5d6b; --bg: #fbfaf8; --panel: #ffffff; --red: #ff0000; --blue: #0000ff; --bg-image: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #e8e6e1; --ink2: #a8a39a; --stone: #5a564f; --stone2: #3a3733; --bronze: #c2ab80; --slate: #9db0c2; --bg: #1c1b19; --panel: #262422; --red: #e06b5e; --blue: #6ea8e8; --bg-image: none; } }
+  :root[data-theme="dark"] { --ink: #e8e6e1; --ink2: #a8a39a; --stone: #5a564f; --stone2: #3a3733; --bronze: #c2ab80; --slate: #9db0c2; --bg: #1c1b19; --panel: #262422; --red: #e06b5e; --blue: #6ea8e8; --bg-image: none; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg) var(--bg-image) center top / cover fixed; color: var(--ink); font: 16px/1.5 Calibri, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; font-weight: 700; margin: 0 0 8px; }
+  h1 { font-size: 38px; line-height: 1.15; text-wrap: balance; } h2 { font-size: 24px; margin-top: 44px; } h3 { font-size: 17px; }
+  p { margin: 0 0 12px; max-width: 72ch; }
+  .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
+  .lede .hook { display: block; color: var(--ink); font: 700 23px/1.3 Cambria, Georgia, serif; margin-bottom: 8px; }
+  .hero { display: grid; grid-template-columns: 1fr 250px; gap: 32px; align-items: start; }
+  .credit { background: var(--panel); border: 1px solid var(--stone2); border-radius: 8px; padding: 12px; font-size: 13px; color: var(--ink2); line-height: 1.4; }
+  .credit img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; margin-bottom: 10px; }
+  .credit .kicker { font: 700 11px Calibri, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--bronze); }
+  .credit .name { display: block; font: 700 16px Cambria, Georgia, serif; color: var(--ink); margin: 2px 0 2px; text-decoration: none; }
+  .credit .name:hover { color: var(--bronze); }
+  .credit .deck { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--stone2); }
+  .credit a { color: var(--slate); }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .credit { display: grid; grid-template-columns: 110px 1fr; gap: 0 12px; } .credit img { grid-row: span 5; margin: 0; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+  .tile { background: var(--panel); border: 1px solid var(--stone2); border-radius: 8px; padding: 14px 16px; }
+  .tile .big { font: 700 26px/1.1 Cambria, Georgia, serif; white-space: nowrap; } .tile .big sup { font-size: 60%; } .tile .big.bronze { color: var(--bronze); } .tile .big small { font: 600 13px Calibri, Arial, sans-serif; color: var(--ink2); margin-left: 3px; }
+  a.tile { text-decoration: none; color: inherit; display: block; cursor: pointer; } a.tile:hover { border-color: var(--bronze); }
+  .tile.pulse { animation: tilepulse 2.4s ease-in-out infinite; } .tile.pulse .big { animation: textpulse 2.4s ease-in-out infinite; transform-origin: left center; }
+  @keyframes tilepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(140,123,94,0); border-color: var(--stone2); } 50% { box-shadow: 0 0 0 4px rgba(140,123,94,0.18); border-color: var(--bronze); } }
+  @keyframes textpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .tile .label { color: var(--ink2); font-size: 13px; margin-top: 6px; }
+  .tile .big .searching { font: 600 15px/1.3 Calibri, Arial, sans-serif; color: var(--ink2); white-space: normal; display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--stone2); border-radius: 8px; padding: 16px; }
+  .muted { color: var(--ink2); } .small { font-size: 13px; }
+  .status { font-size: 13px; color: var(--ink2); margin-top: 8px; }
+  .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--stone); margin-right: 6px; vertical-align: middle; } .status .dot.live { background: #4f8a5b; }
+  a { color: var(--slate); }
+  .zoombar { display: flex; align-items: center; gap: 12px; margin: 6px 0 8px; font-size: 13px; color: var(--ink2); }
+  .zoomscale { position: relative; flex: 1; height: 26px; cursor: pointer; }
+  .zoomscale .track { position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: var(--stone); }
+  .zoomscale .tick { position: absolute; top: 8px; width: 1px; height: 10px; background: var(--stone); }
+  .zoomscale .knob { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--bronze); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--stone); }
+  .mapwrap { position: relative; width: 100%; aspect-ratio: 2.4; border: 1px solid var(--stone2); border-radius: 6px; overflow: hidden; background: #000; }
+  .mapwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #map { image-rendering: pixelated; cursor: grab; } #map.dragging { cursor: grabbing; }
+  #overlay, #anim { pointer-events: none; }
+  .infos { margin-top: 12px; }
+  .panel.worker { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 560px) 112px; justify-content: start; gap: 28px; align-items: center; }
+  .panel.worker p { margin-bottom: 12px; }
+  .panel.worker .qr { display: block; width: 112px; height: 112px; border-radius: 6px; overflow: hidden; border: 1px solid var(--stone2); }
+  .panel.worker .qr svg { display: block; width: 100%; height: 100%; }
+  a.button { display: inline-block; font: 600 15px Calibri, Arial, sans-serif; color: #fff; background: var(--slate); border-radius: 6px; padding: 9px 16px; text-decoration: none; }
+  a.button:hover { filter: brightness(1.1); }
+  #x-launch, a.button { min-width: 90px; text-align: center; }
+  .pickbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+  .pickbar button { font: 14px Calibri, Arial, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--stone); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .pickbar button:hover { border-color: var(--bronze); }
+  @media (max-width: 600px) { .panel.worker { grid-template-columns: 1fr; } .panel.worker .qr { display: none; } }
+  .tip { position: fixed; z-index: 20; pointer-events: none; background: rgba(28,27,25,0.92); color: #e8e6e1; font-size: 12px; line-height: 1.35; padding: 6px 9px; border-radius: 6px; max-width: 320px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+  .tip b { color: #c9a96e; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; font-size: 14px; } .facts dt { color: var(--ink2); } .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #tip { margin-top: 0; }
+  .mapbar { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
+  .mapbar button { padding: 4px 10px; font-size: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--ink2); margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--stone2); border-radius: 2px; }
+  .tip { font-size: 14px; } .tip dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; } .tip dt { color: var(--ink2); } .tip dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .form { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin: 8px 0 12px; }
+  .form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink2); }
+  .form label[hidden], button[hidden] { display: none; }
+  .form input.missing { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.18); }
+  .form input, .form select { font: 15px Calibri, Arial, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--stone); border-radius: 6px; padding: 6px 8px; min-width: 120px; }
+  .form .file { position: relative; display: flex; align-items: center; gap: 8px; }
+  .form .file .hint { position: absolute; top: 100%; left: 1px; margin-top: 4px; font-size: 12px; color: var(--ink2); white-space: nowrap; opacity: .8; }
+  .form .file button { font: 15px Calibri, Arial, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--stone); border-radius: 6px; padding: 6px 8px; min-width: 120px; text-align: left; }
+  .form .preview { position: relative; display: block; width: 66px; height: 31px; }   /* takes one field's height; the box hangs below it */
+  .form .preview span { position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 66px; height: 66px; box-sizing: border-box; border: 1px solid #d0d0d0; background: #fff; }
+  .form .preview img { max-width: 58px; max-height: 58px; object-fit: contain; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: 600 15px Calibri, Arial, sans-serif; color: #fff; background: var(--slate); border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+  .log { background: var(--bg); border: 1px solid var(--stone2); border-radius: 6px; padding: 10px 12px; font: 13px/1.45 "Courier New", monospace; max-height: 240px; overflow: auto; margin-top: 12px; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--stone2); font-variant-numeric: tabular-nums; } th { color: var(--ink2); font-weight: 600; } td.num, th.num { text-align: right; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  .seq { font: 13px/1.4 "Courier New", monospace; word-break: break-all; }
+  .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .ideas.four { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .idea { background: var(--panel); border: 1px solid var(--stone2); border-radius: 8px; padding: 14px 16px; }
+  .idea .n { font: 700 13px Cambria, Georgia, serif; color: var(--bronze); letter-spacing: .08em; text-transform: uppercase; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--stone2); color: var(--ink2); font-size: 13px; line-height: 1.7; }
+  footer p { margin: 0; max-width: none; } footer a { color: var(--ink2); } footer a:hover { color: var(--bronze); }
+  footer .fine { margin-top: 10px; opacity: .75; font-size: 12px; }
+</style>
+<script src="https://scheduler.distributed.computer/dcp-client/dcp-client.js"></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+  <div>
+  <h1>The Hunt for Legendre Pairs of Length 153</h1>
+  <p class="lede"><span class="hook">Your computer can help settle a question mathematicians have been asking since 1893.</span>A crowd-sourced search on DCP for two ±1 sequences of length 153 = 9 × 17 with the compression a conjecture predicts, whose autocorrelations sum to −2 at every shift. None is known, and every symmetric kind is now ruled out: our run over the multiplier-118 family found none, and Blackthorn proved in October 2026 that no such sequence can have any symmetry at all. This phase builds the complete census of the compressed pairs a solution would have to come from, with no symmetry assumed. Explore a region, sponsor the search, or run a worker.</p>
+  </div>
+  <aside class="credit" aria-label="Whose research this is">
+    <div class="kicker">The research</div>
+    <a class="name" href="https://web.wlu.ca/science/physcomp/ikotsireas/" rel="noopener">Dr. Ilias S. Kotsireas</a>
+    <div>Professor, Wilfrid Laurier University; Director, CARGO lab</div>
+    <div style="margin-top:6px">Combinatorial designs and symbolic computation. The compression method and the conjecture this search tests come from his work with colleagues.</div>
+    <div class="deck"><a href="https://legendre153.dcp.dev/legendre-153-explainer.pdf">How the search works (slides)</a> · <a href="https://legendre153.dcp.dev/legendre-153-explainer.pptx">PowerPoint</a></div>
+  </aside>
+  </div>
+
+  <div class="tiles">
+    <a class="tile pulse" href="#pool"><div class="big" id="t-pool">–</div><div class="label"><b>Prize pool</b>, DCC</div><div class="label" id="t-pool-next"></div></a>
+    <div class="tile"><div class="big" id="t-pairs">0</div><div class="label">pairs found</div></div>
+    <div class="tile"><div class="big" id="t-states">–</div><div class="label">sequences examined</div></div>
+    <div class="tile"><div class="big bronze" id="t-frac">–</div><div class="label">of the search space</div></div>
+    <div class="tile"><div class="big" id="t-rate">–</div><div class="label">sequences per second, last 10 min</div></div>
+    <a class="tile" href="#explorers"><div class="big" id="t-records">–</div><div class="label">candidates stored</div></a>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status-text">connecting to the relay…</span></div>
+
+  <h2>The space</h2>
+  <p class="muted">Every patch is one slice of the census: a range of compressed sequences (51 entries each), laid along a Hilbert curve. Black is unexplored, white is fully explored, red shading is the density of candidates found there (compressed sequences that pass the spectral tests and are kept for the final join). Scroll to zoom, hover for details, and click to select one or more patches to search; you can add your organization's logo, and adjacent searched squares of yours merge into one larger logo.</p>
+  <div class="zoombar"><span>whole space</span><div class="zoomscale" id="zoomscale"><div class="track"></div><div class="knob" id="zoomknob"></div></div><span>one job</span><button id="z-reset" style="padding:4px 10px;font-size:13px">reset</button></div>
+  <div class="mapwrap">
+    <canvas id="map" width="512" height="256" aria-label="map of the search space"></canvas>
+    <canvas id="overlay" width="1024" height="512" aria-hidden="true"></canvas>
+    <canvas id="anim" width="1024" height="512" aria-hidden="true"></canvas>
+  </div>
+  <div class="legend"><span><i style="background:#000"></i>unexplored</span><span><i style="background:#fff"></i>explored</span><span><i style="background:rgba(255,0,0,.75)"></i>candidates</span><span>miners at work = being searched</span><span id="z-info"></span></div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="infos">
+    <div class="panel" id="explore">
+      <h3>Explore a patch</h3>
+      <p class="muted small" id="x-intro">Zoom in on the search space and select as many patches as you would like to search. Each slice tests every compressed sequence in its range and sends the survivors to the relay for the final join.</p>
+      <div class="form">
+        <label>Selected patches <input id="x-patch" type="text" inputmode="numeric" placeholder="click on or list patches from the space" title="Patch numbers or ranges (600-900), separated by commas or spaces" style="min-width:300px"></label>
+        <label>Compute mode <select id="x-gpu"><option value="gpu">GPU (WebGPU)</option><option value="cpu">CPU-only</option></select></label>
+        <label>Your name for leaderboard <input id="x-who" type="text" maxlength="60" placeholder="display name (required)" required></label>
+        <label>Your logo (optional) <span class="file"><button type="button" id="x-logo-btn">Select</button><span class="hint">SVG looks sharpest</span></span><input id="x-logo" type="file" accept="image/svg+xml,image/png,image/jpeg" hidden></label>
+        <label id="x-logo-box" hidden>Explored patch preview <span class="preview"><span><img id="x-logo-prev" alt=""></span></span></label>
+      </div>
+      <div class="pickbar">
+        <button type="button" id="x-all" title="Select every patch nobody has searched or reserved: sponsor the whole remaining census in one job">Select all free patches</button>
+        <button type="button" id="x-clear">Clear selection</button>
+      </div>
+      <div class="actions">
+        <button id="x-launch" disabled>Search</button>
+        <span id="x-estimate" class="muted small"></span>
+      </div>
+      <pre id="x-log" class="log" hidden></pre>
+    </div>
+    <div class="panel worker" id="worker">
+      <div>
+        <h3>Launch a worker</h3>
+        <p class="muted small">Open <a href="https://dcp.live/?computeGroups=legendre153,jointhehunt" target="_blank" rel="noopener">dcp.live/?computeGroups=legendre153,jointhehunt</a> on any computer or device and click Start to compute pieces of the search space. If you like the browser worker, consider running a native one: see <a href="https://distributive.network" target="_blank" rel="noopener">distributive.network</a> for DCP Worker options.</p>
+        <a class="button" href="https://dcp.live/?computeGroups=legendre153,jointhehunt" target="_blank" rel="noopener">Work</a>
+      </div>
+      <a class="qr" href="https://dcp.live/?computeGroups=legendre153,jointhehunt" target="_blank" rel="noopener" title="Scan to open the worker on a phone or tablet"><svg role="img" aria-label="QR code for the dcp.live worker link" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#2e2e2e" d="M2 2.5h7m1 0h3m2 0h1m1 0h2m4 0h1m1 0h1m2 0h7M2 3.5h1m5 0h1m6 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h4m1 0h2m1 0h2m1 0h5m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h2m1 0h3m5 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m1 0h4m2 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h8m2 0h3m3 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h4m5 0h1m3 0h1m1 0h2M2 10.5h1m3 0h1m1 0h3m3 0h1m2 0h3m2 0h10m2 0h1M4 11.5h1m6 0h1m2 0h1m2 0h3m3 0h3m1 0h1m3 0h3M4 12.5h2m1 0h3m5 0h3m2 0h1m1 0h1m2 0h1m5 0h1m1 0h1M2 13.5h1m3 0h2m5 0h1m1 0h1m3 0h1m1 0h3m2 0h1m1 0h1M2 14.5h1m3 0h3m1 0h2m1 0h1m1 0h1m1 0h3m2 0h5m1 0h4M3 15.5h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m8 0h3m1 0h1m1 0h2M3 16.5h3m1 0h2m1 0h1m1 0h1m1 0h4m1 0h2m1 0h1m2 0h6m2 0h1M2 17.5h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h7m1 0h3m2 0h2m1 0h1M3 18.5h2m1 0h1m1 0h2m2 0h5m2 0h1m1 0h4m1 0h1m1 0h1m1 0h1m2 0h1M4 19.5h1m4 0h1m2 0h1m3 0h3m4 0h1m1 0h3m3 0h3M2 20.5h2m1 0h4m2 0h2m1 0h2m1 0h4m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M6 21.5h1m3 0h1m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1M2 22.5h2m1 0h1m2 0h1m2 0h2m2 0h1m4 0h5m2 0h2m1 0h2M2 23.5h1m2 0h1m3 0h1m1 0h1m1 0h2m3 0h1m1 0h1m4 0h2m2 0h1m1 0h3M4 24.5h5m3 0h2m4 0h3m2 0h1m1 0h3m1 0h1m2 0h2M5 25.5h1m1 0h1m1 0h1m4 0h1m4 0h1m3 0h1m1 0h2m6 0h2M2 26.5h2m2 0h1m1 0h1m1 0h1m1 0h4m1 0h3m2 0h2m2 0h5m3 0h1M10 27.5h1m1 0h1m1 0h7m2 0h1m1 0h2m3 0h1m1 0h1M2 28.5h7m1 0h2m4 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h2M2 29.5h1m5 0h1m2 0h1m1 0h2m1 0h1m4 0h4m1 0h1m3 0h1m2 0h2M2 30.5h1m1 0h3m1 0h1m1 0h5m3 0h1m3 0h3m1 0h6m1 0h2M2 31.5h1m1 0h3m1 0h1m3 0h2m1 0h2m3 0h1m2 0h3m2 0h5M2 32.5h1m1 0h3m1 0h1m3 0h6m1 0h2m4 0h1m2 0h3M2 33.5h1m5 0h1m2 0h1m1 0h1m1 0h6m1 0h2m2 0h1M2 34.5h7m1 0h1m3 0h1m1 0h1m4 0h1m1 0h1m2 0h1m1 0h1m5 0h1"/></svg></a>
+    </div>
+  </div>
+
+  <h2 id="explorers">Explorers</h2>
+  <div class="panel"><h3>Most candidates found</h3><div id="lb-a"><p class="muted">Nobody yet.</p></div></div>
+  <div id="lb-b" hidden></div>
+
+  <h2>The prize pool</h2>
+  <div class="panel" id="pool">
+    <p>A share of every credit spent on this search goes into a pool for the people who find a pair. A census slice cannot hold a whole pair, so the pool keeps growing through this phase and pays out in the lift phase that follows, which searches the census for pairs.</p>
+    <div class="tiles" style="margin:4px 0 14px">
+      <div class="tile"><div class="big" id="p-pool">–</div><div class="label"><b>Prize pool</b>, DCC</div></div>
+      <div class="tile"><div class="big bronze" id="p-next">–</div><div class="label">for the finders of the next pair</div></div>
+    </div>
+    <div class="two">
+      <div><dl class="facts" id="pool-facts"></dl></div>
+      <div><table id="pool-schedule"><tr><th>pair found</th><th class="num">share of the pool</th><th class="num">status</th></tr></table></div>
+    </div>
+    <p class="muted small" style="margin-top:10px">5% of the credits paid for completed slices; the schedule halves with each pair found. Slices from jobs that did not record a price count at the default rate. Payout mechanics are not built yet.</p>
+  </div>
+
+  <h2>Pairs</h2>
+  <div class="panel" id="pairs"><p class="muted">No verified pair yet. The census finds compressed pairs, not pairs of length 153; only a proven pair of length 153 appears here.</p></div>
+
+  <h2>How the search works</h2>
+  <p>Length 153 = 9 × 17. The conjecture fixes the 9-compression of each sequence: +1 first, then ±3 by whether the position is a square modulo 17, with opposite signs in the two sequences.</p>
+  <p>The first phase searched the family with the symmetry of the 117 solution, both sequences fixed by the multiplier 118: all 11,688 slices, about 9 × 10¹² lifts, and no pair. Blackthorn has since proved that no sequence of such a pair can have any symmetry of this kind (<a href="https://doi.org/10.5281/zenodo.23679164" rel="noopener">Zenodo, October 2026</a>). That closes every symmetric family, ours included, and agrees with our result. What is left has no symmetry to exploit, so this phase builds the census of compressed pairs, exhaustively:</p>
+  <div class="ideas">
+    <div class="idea"><div class="n">Idea 1</div><h3>Compress first</h3><p>Fold 153 entries into 51 by adding positions 51 apart. A pair must fold to a compressed pair whose spectra stay below 308 and whose autocorrelations add to −6. With no symmetry, each folded sequence has 17 free columns: 1.2 × 10¹⁷ candidates per sequence.</p></div>
+    <div class="idea"><div class="n">Idea 2</div><h3>Split by the 3s</h3><p>The two folded sequences hold exactly 25 entries of size 3 between them, and swapping the sequences swaps the counts, so one has at most 12. That side is small and computed once. DCP searches the other: 1.3 × 10¹⁵ sequences in 11,147 slices, about 1,400 CPU core-hours or about 40 hours of a laptop GPU.</p></div>
+    <div class="idea"><div class="n">Idea 3</div><h3>One of each, joined exactly</h3><p>Shifts, reversals and multipliers that preserve the prescription are fixed in advance, so each sequence is examined once. Survivors are keyed by their autocorrelations in a form those maps do not change; the two sides meet on that key, and every match is checked exactly.</p></div>
+  </div>
+  <p style="margin-top:16px">If the census is empty, no pair of length 153 with the predicted compression exists. If not, it is the complete list the final lift search starts from. The same code, run on length 117, contains every compressed pair of our earlier symmetric census and the parent of Blackthorn's pair. <a href="https://github.com/dan-distributive/dcp-legendre-pairs" rel="noopener">Code and write-up</a>.</p>
+
+  <h2>Why it matters</h2>
+  <p>A Legendre pair of length ℓ builds a Hadamard matrix of order 2ℓ + 2: a square of +1 and −1 entries whose rows are all mutually orthogonal. Hadamard matrices are the backbone of a surprising amount of engineering. Walsh–Hadamard codes separate the channels in CDMA mobile networks; the Reed–Muller codes built from them carried Mariner 9's pictures of Mars; Hadamard masks multiplex light in spectrometers and single-pixel cameras; Plackett–Burman screening designs, which are Hadamard matrices in disguise, decide which factors matter in industrial experiments; and compressive sensing and some quantum-information constructions lean on them too. Circulant-structured Hadamard matrices, the kind a Legendre pair produces, are the practical ones: they need almost no storage and their transforms run through the FFT.</p>
+  <p>To be clear about the prize itself: Hadamard matrices of order 308 already exist (every order below 668 is known), so a pair of length 153 would give a new, structured matrix of that order, not the first one. The mathematical stake is larger than one matrix. Legendre pairs are conjectured to exist for every odd length, which would imply the Hadamard conjecture, open since 1893. For lengths nine times a prime, Kotsireas's conjecture predicts pairs with a specific compression. Its 117 case was settled in October 2026 (Blackthorn); 153 is the next open case. Ordinary Legendre pairs of length 153 exist, since 2 × 153 + 1 = 307 is prime; what is open is whether one has the predicted compression. A complete census of the compressed pairs is new evidence either way.</p>
+
+  <h2>Where the method goes next</h2>
+  <p>The search itself is the other product: exact bookkeeping of what was covered, results that anyone can re-verify, and search code that runs in any browser, on its GPU or its CPU. The same machinery fits sequence and design searches where better objects are used today.</p>
+  <div class="ideas four">
+    <div class="idea"><div class="n">Quantum benchmarks</div><h3>Low-autocorrelation sequences</h3><p>Finding the ±1 sequence of length N with the cleanest autocorrelation (the LABS problem) is a standard benchmark for quantum and quantum-inspired optimizers. Proven optima stop at N = 66, set in 2016. Each new proven length gives the field ground truth it currently lacks.</p></div>
+    <div class="idea"><div class="n">Radar and sonar</div><h3>Pulse design</h3><p>The same sequences shape radar and sonar pulses: low autocorrelation means a sharp echo with weak side lobes. Golay complementary pairs, a close cousin of Legendre pairs, also tame signal peaks in OFDM radios.</p></div>
+    <div class="idea"><div class="n">Software testing</div><h3>Covering arrays</h3><p>A covering array is the smallest set of test cases that exercises every combination of a few settings. Smaller arrays mean fewer tests, and the best known tables improve through exactly this kind of exhaustive, verifiable search.</p></div>
+    <div class="idea"><div class="n">Industrial experiments</div><h3>Screening designs</h3><p>Plackett–Burman and related designs, built from Hadamard matrices, decide which factors matter in a manufacturing or lab experiment. Standard sizes are covered; unusual run sizes still benefit from new constructions.</p></div>
+  </div>
+
+  <footer>
+    <p>For more about this project, contact Dan at <a href="mailto:dan@distributive.network">dan@distributive.network</a>.</p>
+    <p>Report abuse to <a href="mailto:abuse@distributive.network">abuse@distributive.network</a>.</p>
+    <p>DCP compute API documentation: <a href="https://docs.dcp.dev" rel="noopener">docs.dcp.dev</a>.</p>
+    <p>Learn more about DCP and Distributive at <a href="https://distributive.network" rel="noopener">distributive.network</a>.</p>
+    <p class="fine">Live numbers come from the search relay (<span id="relay-url"></span>) and refresh every 15 seconds.</p>
+  </footer>
+</main>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const DEFAULT_RELAY = /(^|\.)legendre153\.dcp\.dev$/.test(location.hostname) ? "https://relay1.legendre153.dcp.dev" : "http://localhost:8090";
+  const RELAYS = (params.get("relay") || DEFAULT_RELAY).split(","), R0 = RELAYS[0];
+  document.getElementById("relay-url").textContent = "connecting";
+  const $ = (id) => document.getElementById(id);
+  const sci = (x, d = 2) => { if (!x) return "0"; const e = Math.floor(Math.log10(x)); return `${(x / 10 ** e).toFixed(d)} × 10<sup>${e}</sup>`; };
+  const UNITS = [[1e18, "quintillion"], [1e15, "quadrillion"], [1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
+  const fmt = (x) => { if (!isFinite(x)) return "–"; if (x >= 1e21) return x.toExponential(2).replace("e+", "e"); for (const [v, name] of UNITS) if (x >= v) return `${(x / v).toPrecision(3).replace(/\.0+$/, "")}<small>${name}</small>`; return Math.round(x).toLocaleString("en-US"); };
+  const pct = (f) => f <= 0 ? "0 %" : f < 1e-3 ? `${(f * 100).toExponential(1)} %` : `${(f * 100).toFixed(3)} %`;
+  const short = (a) => a && a.length > 14 ? a.slice(0, 8) + "…" + a.slice(-4) : (a || "");
+  /* retry with exponential backoff when the relay sheds load (429/503) or, for reads, the network drops; Retry-After wins when sent */
+  const RETRY = new Set([429, 502, 503, 504]);
+  async function fetchRetry(url, opts, idempotent, tries = 6) {
+    for (let i = 0; ; i++) {
+      let r, wait;
+      try { r = await fetch(url, opts); } catch (e) { if (e.name === "AbortError" || !idempotent || i >= tries - 1) throw e; }
+      if (r && (!(RETRY.has(r.status) && i < tries - 1) || r.headers.get("X-LP-Capacity"))) return r;   // a full relay is an answer, not an outage
+      if (r) { const ra = +r.headers.get("Retry-After"); if (ra > 0) wait = ra * 1000; }
+      await new Promise(ok => setTimeout(ok, wait || Math.min(30000, 1000 * 2 ** i) * (0.5 + Math.random() / 2)));
+      if (opts.signal && opts.signal.aborted) throw new DOMException("aborted", "AbortError");
+    }
+  }
+  async function get(url, signal) { const r = await fetchRetry(url, { cache: "no-store", signal }, true); if (!r.ok) throw new Error(url); return r.json(); }
+  let status = null, patchSize = 16, totalPatches = 0, full = false;   // full: the relay is not taking new reservations
+
+  /* ---------- live numbers ---------- */
+  async function refresh() {
+    try { status = await get(R0 + "/status"); $("relay-url").textContent = status.relay || "relay"; $("relay-url").title = R0; full = !!(status.capacity && !status.capacity.accepting); if (typeof updateSelection === "function") updateSelection(); } catch (e) { $("dot").classList.remove("live"); $("status-text").textContent = "relay unreachable; showing nothing rather than stale numbers"; return; }
+    $("dot").classList.add("live");
+    patchSize = status.patchSize || 16; totalPatches = status.patches || 0;
+    let states = 0, records = 0, rate = 0, totalStates = 0;
+    for (const s of ["A", "B"]) { const S = status.sides[s]; if (S) { states += S.states; records += S.records; rate += +S.rate.statesPerSec; } const o = status.oracle[s]; if (o) totalStates += o.totalStates; }
+    $("t-states").innerHTML = fmt(states); $("t-frac").innerHTML = totalStates ? pct(states / totalStates) : "–"; $("t-rate").innerHTML = fmt(Math.round(rate)); $("t-records").innerHTML = fmt(records);
+    $("status-text").textContent = `relay ${status.relay} online, ${totalPatches.toLocaleString()} slices, updated ${new Date().toLocaleTimeString()}`;
+    try { const p = await get(R0 + "/pool"); $("t-pool").innerHTML = p.pool.toFixed(2); const nxt = p.schedule[Math.min(p.pairsFound, p.schedule.length - 1)]; $("t-pool-next").textContent = `next pair wins ${(nxt.share * 100).toFixed(nxt.share * 100 % 1 ? 1 : 0)}%: ${(p.pool * nxt.share).toFixed(2)} DCC`; renderPool(p); } catch (e) {}
+    try { const lb = await get(R0 + "/leaderboard"); renderBoard("lb-a", lb.topA, "recordsA"); renderBoard("lb-b", lb.topB, "recordsB"); } catch (e) {}
+    try { const p = await get(R0 + "/pairs"); $("t-pairs").textContent = p.count; if (p.count) $("pairs").innerHTML = p.latest.slice(-3).map(x => `<p class="seq">A ${x.A}<br>B ${x.B}</p>`).join("") + `<p class="muted">${p.count} verified pair${p.count > 1 ? "s" : ""} so far.</p>`; } catch (e) {}
+    drawMap();
+  }
+  function renderBoard(id, rows, key) {
+    if (!rows || !rows.length) { $(id).innerHTML = `<p class="muted">Nobody yet.</p>`; return; }
+    $(id).innerHTML = `<table><tr><th>#</th><th>explorer</th><th class="num">patches</th><th class="num">${key === "recordsA" ? "A" : "B"} candidates</th><th class="num">pairs</th></tr>` +
+      rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.name || short(r.payer) || "anonymous"}${r.name && r.payer ? ` <span class="muted small">${short(r.payer)}</span>` : ""}</td><td class="num">${r.patches.toLocaleString()}</td><td class="num">${Math.round(r[key]).toLocaleString()}</td><td class="num">${r.pairs}</td></tr>`).join("") + `</table>`;
+  }
+  function renderPool(p) {
+    const nxt = p.schedule[Math.min(p.pairsFound, p.schedule.length - 1)]; $("p-pool").textContent = p.pool.toFixed(2); $("p-next").textContent = `${(p.pool * nxt.share).toFixed(2)} (${(nxt.share * 100).toFixed(nxt.share * 100 % 1 ? 1 : 0)} %)`;
+    $("pool-facts").innerHTML = [["credits deployed (estimate)", p.creditsDeployed.toFixed(2) + " DCC"], ["pool rate", (p.rate * 100).toFixed(0) + " %"], ["pool", p.pool.toFixed(2) + " DCC"], ["awarded so far", p.awards.reduce((a, x) => a + x.amount, 0).toFixed(2) + " DCC"], ["remaining", p.remaining.toFixed(2) + " DCC"], ["pairs found", p.pairsFound]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const t = $("pool-schedule"); t.innerHTML = `<tr><th>pair found</th><th class="num">share of the pool</th><th class="num">status</th></tr>` + p.schedule.map(s => { const a = p.awards.find(x => x.pair === s.pair); return `<tr><td>${s.pair === 1 ? "first" : s.pair === 2 ? "second" : s.pair === 3 ? "third" : s.pair + "th"}</td><td class="num">${(s.share * 100).toFixed(s.share * 100 % 1 ? 2 : 0)} %, to its finder</td><td class="num">${a ? a.amount.toFixed(2) + " DCC awarded" : "open"}</td></tr>`; }).join("");
+  }
+
+  /* ---------- the map: patches along a Hilbert curve through two squares side by side (2:1), free pan, zoom by powers of two ---------- */
+  const canvas = $("map"), ctx = canvas.getContext("2d"), DW = 512; let DH = 256;
+  const over = $("overlay"), octx = over.getContext("2d"), OW = 1024; let OH = 512;
+  /* overlay and miners draw in OW x OH units; their backing store follows the screen's real pixels so logos and lines stay sharp on HiDPI */
+  let PR = 0;
+  function fitCanvases() {
+    const h = Math.max(64, Math.round(DW / aspect())); if (h !== DH) { DH = h; OH = 2 * h; canvas.height = DH; PR = 0; }
+    const pr = Math.min(3, Math.max(1, (over.clientWidth || OW) * (window.devicePixelRatio || 1) / OW));
+    if (Math.abs(pr - PR) > 0.01) {
+      PR = pr;
+      for (const [c, x] of [[over, octx], [animc, actx]]) { c.width = Math.round(OW * PR); c.height = Math.round(OH * PR); x.setTransform(PR, 0, 0, PR, 0, 0); }
+    }
+  }
+  window.addEventListener("resize", () => { const was = PR; fitCanvases(); if (PR !== was) drawMap(false); });
+  const animc = $("anim"), actx = animc.getContext("2d");
+  let G = 1, SQ = { s: 1, cols: 2, rows: 1 }, GW = 2, GH = 1, view = { x: 0, y: 0, w: 2 }, viewData = null, hoverTimer = null;   // grid of Hilbert squares from the relay
+  const TALL = 1.25;   // the pane is 25% taller than the grid; zoomed out, the grid sits centred in it
+  const aspect = () => GW / (GH * TALL);
+  const selected = new Set();   // patches picked for the next job (click toggles, at the square level)
+  const MIN_W = 8;   // 8 x 4 patches at the deepest zoom: one job is ~3% of the map (under the 10% cap)
+  function rot(n, x, y, rx, ry) { if (ry === 0) { if (rx === 1) { x = n - 1 - x; y = n - 1 - y; } return [y, x]; } return [x, y]; }
+  function d2xy1(n, d) { let x = 0, y = 0, t = d; for (let s = 1; s < n; s *= 2) { const rx = 1 & Math.floor(t / 2), ry = 1 & (t ^ rx); [x, y] = rot(s, x, y, rx, ry); x += s * rx; y += s * ry; t = Math.floor(t / 4); } return [x, y]; }
+  function xy2d1(n, x, y) { let d = 0; for (let s = n / 2; s >= 1; s /= 2) { const rx = (x & s) > 0 ? 1 : 0, ry = (y & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); [x, y] = rot(n, x, y, rx, ry); } return d; }
+  const d2xy = (d) => { const q = Math.floor(d / (SQ.s * SQ.s)), [lx, ly] = d2xy1(SQ.s, d - q * SQ.s * SQ.s); return [(q % SQ.cols) * SQ.s + lx, Math.floor(q / SQ.cols) * SQ.s + ly]; };
+  const xy2d = (x, y) => (Math.floor(y / SQ.s) * SQ.cols + Math.floor(x / SQ.s)) * SQ.s * SQ.s + xy2d1(SQ.s, x % SQ.s, y % SQ.s);
+  function setupGrid() {
+    if (!status || !status.S) return;
+    const changed = status.S !== SQ.s || status.squaresX !== SQ.cols || status.squaresY !== SQ.rows;
+    SQ = { s: status.S, cols: status.squaresX, rows: status.squaresY }; GW = status.gridW; GH = status.gridH; G = SQ.s;
+    document.querySelector(".mapwrap").style.aspectRatio = `${GW} / ${GH * TALL}`;
+    if (changed) view = { x: 0, y: 0, w: GW };
+  }
+  const cellFor = (w) => { let c = 1; while (w / c > DW) c *= 2; return c; };
+  const clampView = () => { view.w = Math.max(MIN_W, Math.min(GW, view.w)); view.x = Math.max(0, Math.min(GW - view.w, view.x)); const vh = view.w / aspect(); view.y = vh >= GH ? (GH - vh) / 2 : Math.max(0, Math.min(GH - vh, view.y)); };
+  /* ---- theme: everything decorative is replaceable through window.LP_THEME ---- */
+  const theme = Object.assign({
+    shield: `<svg width="525.31" height="595.71" viewBox="0 0 525.31 595.71" xmlns="http://www.w3.org/2000/svg"><polygon fill="#2f5fa8" points="525.31 0 477.51 535.04 262.66 595.71 47.8 535.04 0 0 525.31 0"/><polygon fill="#5e9fe0" points="263.22 550.28 437.81 500.9 478.2 41.79 263.22 41.79 263.22 550.28"/><g><polygon fill="#fff" points="433.4 110.39 421.2 247.9 353.66 247.9 359.89 177.67 262.87 177.67 262.87 110.39 433.4 110.39"/><polygon fill="#fff" points="341.48 341.15 409.02 341.15 399.92 443.65 262.96 482.62 262.96 412.8 262.96 412.67 337 391.6 341.48 341.15"/></g><polygon fill="#e5e7e7" points="262.87 110.39 262.87 177.67 169.27 177.67 188.48 391.6 262.74 412.73 262.96 412.8 262.96 482.62 262.74 482.68 125.56 443.65 95.76 110.39 262.87 110.39"/></svg>`,
+    // a crystal cluster in the middle of the space; opaque at the deepest zoom, invisible at the whole-space view
+    crystal: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><g stroke="#0b4b6b" stroke-width="1.5" stroke-linejoin="round"><path fill="#2c9fd0" d="M60 8 78 30 74 104 60 112Z"/><path fill="#8fe3ff" d="M60 8 42 32 46 104 60 112Z"/><path fill="#1f7fae" d="M86 44 100 60 92 104 78 106Z"/><path fill="#6fd0f2" d="M86 44 76 60 78 106Z"/><path fill="#1f7fae" d="M30 50 42 64 44 106 34 104Z"/><path fill="#6fd0f2" d="M30 50 18 68 26 102 34 104Z"/></g></svg>`,   // an SVG string or an image URL
+    crystalArea: 0.15,
+    harvestArea: 0.15,
+    harvestEverywhere: false,   // true: every unmined square has a harvester; false: only squares being worked on
+    harvestSpeed: 1,
+    /* The harvester: a small mining drone drawn at the origin, facing +x (the crystal while it mines). */
+    harvester(ctx, L, state, carrying, t, angle) {
+      const u = L / 20, flying = state === "move", bob = Math.sin(t * 9) * 0.3 * u;
+      ctx.save(); ctx.rotate(angle); ctx.translate(0, bob); ctx.lineWidth = Math.max(1, 0.5 * u); ctx.strokeStyle = "#1c2733";
+      const shape = (fill, pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x * u, y * u)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); };
+      if (flying) for (const y of [-3.2, 3.2]) { ctx.fillStyle = "rgba(255,170,60,0.85)"; ctx.beginPath(); ctx.ellipse(-8 * u, y * u, (2 + Math.sin(t * 40 + y)) * u, 1.1 * u, 0, 0, 2 * Math.PI); ctx.fill(); }
+      shape("#8794a3", [[-7, -5], [-2, -5], [-2, -2], [-7, -2]]); shape("#8794a3", [[-7, 5], [-2, 5], [-2, 2], [-7, 2]]);
+      shape("#f2b632", [[-6, -3], [2, -3.6], [5, -1.5], [5, 1.5], [2, 3.6], [-6, 3]]);
+      shape("#bfe8ff", [[0.5, -1.6], [3.2, -0.9], [3.2, 0.9], [0.5, 1.6]]);
+      shape("#c9d2db", [[5, -1.1], [9 + (state === "mine" ? Math.sin(t * 60) * 0.5 : 0), 0], [5, 1.1]]);
+      if (carrying) shape("#8fe3ff", [[-5, -1.5], [-3, -2.2], [-1, 0], [-3, 2.2], [-5, 1.5]]);
+      if (state === "mine" && t > 0) { ctx.translate(9 * u, 0); theme.sparks(ctx, 6 * u, t, Math.floor(t)); }
+      ctx.restore();
+    },
+    /* sparks: a few single bright pixels twinkling at random spots on the crystal face in front of
+     * the drill, each living a frame or two, some drifting down; no glow, no lines. (ctx at the tip, +x toward the crystal) */
+    sparks(ctx, size, t, seed) {
+      const px = Math.max(1, size / 7), frame = Math.floor(t * 12);
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      for (let i = 0; i < 6; i++) {
+        const born = frame - (i % 3);   // each spark lives up to 3 frames
+        const h = Math.sin((born * 7 + i * 13 + seed) * 12.9898) * 43758.5453, u = h - Math.floor(h), v = (u * 7919) % 1, w = (u * 104729) % 1;
+        if (w < 0.35) continue;   // not every slot every frame
+        const age = frame - born, fall = v > 0.7 ? age * px * 1.2 : 0;   // some fall
+        const x = size * (0.1 + 1.3 * u), y = size * (v - 0.5) * 1.3 + fall;
+        ctx.fillStyle = w > 0.8 ? "#ffffff" : w > 0.55 ? "#6ff6ff" : "#bfe8ff";
+        ctx.fillRect(Math.round(x), Math.round(y), age ? px : px * 1.5, age ? px : px * 1.5);
+      }
+      ctx.restore();
+    },
+  }, window.LP_THEME || {});
+  const logo = new Image(); logo.src = "data:image/svg+xml;utf8," + encodeURIComponent(theme.shield); logo.onload = () => drawOverlay();
+  const crystal = new Image(); crystal.src = theme.crystal.trim().startsWith("<svg") ? "data:image/svg+xml;utf8," + encodeURIComponent(theme.crystal) : theme.crystal; crystal.onload = () => drawOverlay();
+  const LOGO_ASPECT = 595.71 / 525.31;
+  /* draw the part of an image placed at rect (patch units) that falls inside the current window */
+  function drawImageRect(img, lx, ly, lw, lh, alpha) {
+    const ox = view.x, oy = view.y, vw = view.w, vh = view.w / aspect();
+    const ix0 = Math.max(lx, ox), iy0 = Math.max(ly, oy), ix1 = Math.min(lx + lw, ox + vw), iy1 = Math.min(ly + lh, oy + vh);
+    if (ix1 <= ix0 || iy1 <= iy0 || !img.complete || !img.naturalWidth) return;
+    const scale = OW / vw; if (lw * scale < 6) return;
+    const sx = (ix0 - lx) / lw * img.width, sy = (iy0 - ly) / lh * img.height, sw = (ix1 - ix0) / lw * img.width, sh = (iy1 - iy0) / lh * img.height;
+    octx.globalAlpha = alpha; octx.drawImage(img, sx, sy, sw, sh, (ix0 - ox) * scale, (iy0 - oy) * scale, (ix1 - ix0) * scale, (iy1 - iy0) * scale); octx.globalAlpha = 1;
+  }
+  function fitRect(cx, cy, cw, ch, frac, aspect) { let h = ch * frac, w = h / aspect; if (w > cw * frac) { w = cw * frac; h = w * aspect; } return [cx + (cw - w) / 2, cy + (ch - h) / 2, w, h]; }
+  let drawToken = 0, viewFetch = null;
+  async function drawMap(fetchNew = true) {
+    if (!totalPatches) return;
+    setupGrid(); fitCanvases(); clampView();
+    const cell = cellFor(view.w), cols = Math.ceil(view.w / cell) + 1, rows = Math.ceil(view.w / aspect() / cell) + 1;
+    if (fetchNew) {
+      const token = ++drawToken;
+      if (viewFetch) viewFetch.abort();   // a newer view makes the old response useless; never let them pile up
+      const ctl = viewFetch = new AbortController();
+      try { const d = await get(`${R0}/view?x=${Math.floor(view.x / cell) * cell}&y=${Math.floor(view.y / cell) * cell}&w=${cols * cell}&h=${rows * cell}&cell=${cell}`, ctl.signal); if (token !== drawToken) return; viewData = d; } catch (e) { return; } finally { if (viewFetch === ctl) viewFetch = null; }
+    }
+    const vd = viewData; if (!vd) return;
+    const img = ctx.createImageData(DW, DH), data = img.data, ppp = DW / view.w;
+    const densA = vd.recA.map((r, i) => vd.doneA[i] ? r / vd.doneA[i] : 0), densB = vd.recB.map((r, i) => vd.doneA[i] ? r / vd.doneA[i] : 0);
+    const ref = (arr) => { const v = arr.filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.95)] : 1; };
+    const refA = ref(densA), refB = ref(densB), full = 2 * patchSize * vd.cell * vd.cell;
+    for (let r = 0; r < vd.rows; r++) for (let c = 0; c < vd.cols; c++) {
+      const i = r * vd.cols + c, px0 = (vd.x + c * vd.cell - view.x) * ppp, py0 = (vd.y + r * vd.cell - view.y) * ppp, w = vd.cell * ppp;
+      const x0 = Math.max(0, Math.round(px0)), y0 = Math.max(0, Math.round(py0)), x1 = Math.min(DW, Math.round(px0 + w)), y1 = Math.min(DH, Math.round(py0 + w));
+      if (x1 <= x0 || y1 <= y0) continue;
+      const gx = vd.x + c * vd.cell, gy = vd.y + r * vd.cell, inSpace = gx >= 0 && gy >= 0 && gx < GW && gy < GH && xy2d(gx, gy) < totalPatches;
+      let red = 7, grn = 7, blu = 7;   // outside the space: near-black, not data
+      if (inSpace) {
+        const cap = vd.cap ? vd.cap[i] : full, done = cap ? Math.min(1, (vd.doneA[i] + vd.doneB[i]) / cap) : 0;
+        red = grn = blu = 255 * done;
+        const wA = Math.min(1, densA[i] / refA), wB = Math.min(1, densB[i] / refB), a = 0.75 * Math.max(wA, wB), tB = wA + wB ? wB / (wA + wB) : 0;   // red..blue mixed by share: 50/50 reads purple
+        const mr = 255 * (1 - tB), mg = 0, mb = 255 * tB;   // MATLAB 'r' to 'b'
+        red = red * (1 - a) + mr * a; grn = grn * (1 - a) + mg * a; blu = blu * (1 - a) + mb * a;
+      }
+      for (let Y = y0; Y < y1; Y++) for (let X = x0; X < x1; X++) { const o = (Y * DW + X) * 4; data[o] = red; data[o + 1] = grn; data[o + 2] = blu; data[o + 3] = 255; }
+    }
+    ctx.putImageData(img, 0, 0);
+    drawOverlay(); scheduleAnim();
+    const per = cell * cell;
+    $("z-info").textContent = `${Math.round(view.w).toLocaleString()} × ${Math.round(view.w / aspect()).toLocaleString()} patches in view of ${totalPatches.toLocaleString()}; one pixel = ${per.toLocaleString()} patch${per > 1 ? "es" : ""}${OW / view.w >= 8 ? ", each grid square is one job" : ""}`;
+    updateZoomScale();
+  }
+  const zoomFrac = () => (Math.log2(GW) - Math.log2(view.w)) / Math.max(1e-9, Math.log2(GW) - Math.log2(MIN_W));   // 0 at whole space, 1 at the cap
+  function drawOverlay() {
+    octx.clearRect(0, 0, OW, OH);
+    if (!totalPatches || !G) return;
+    const ox = view.x, oy = view.y, vw = view.w;
+    const zf = zoomFrac(); if (zf < 0.45) drawImageRect(logo, ...fitRect(0, 0, GW, GH, 0.56, LOGO_ASPECT), 0.10 * (1 - zf / 0.45));   // the shield, fixed in the space: grows with the zoom, gone by mid-zoom
+    const ppp = OW / vw;   // grid squares are jobs, drawn only when they are squares
+    drawGrids(ox, oy, vw, ppp);
+    // a mineral crystal in the middle of every job square still to be mined (unexplored or in progress):
+    // theme.crystalArea of the square, opaque at the deepest zoom, gone at the whole-space view
+    const vd = viewData, calpha = zoomFrac() ** 2;
+    if (vd && vd.cell === 1 && ppp >= 16 && calpha > 0.02 && crystal.complete && crystal.naturalWidth) {
+      const cw = Math.sqrt(theme.crystalArea) * ppp * 1.1, ch = cw * crystal.naturalHeight / crystal.naturalWidth;
+      octx.globalAlpha = calpha;
+      for (let r = 0; r < vd.rows; r++) for (let c = 0; c < vd.cols; c++) {
+        const i = r * vd.cols + c, gx = vd.x + c, gy = vd.y + r;
+        if (gx >= GW || gy >= GH || xy2d(gx, gy) >= totalPatches) continue;
+        if (vd.doneA[i] + vd.doneB[i] >= (vd.cap ? vd.cap[i] : 2 * patchSize)) continue;   // mined out
+        const cx = (gx + 0.5 - ox) * ppp, cy = (gy + 0.5 - oy) * ppp;
+        if (cx < -cw || cy < -ch || cx > OW + cw || cy > OH + ch) continue;
+        octx.drawImage(crystal, cx - cw / 2, cy - ch / 2, cw, ch);
+      }
+      octx.globalAlpha = 1;
+    }
+    for (const k of selected) {
+      const [x, y] = d2xy(k), X = (x - ox) * ppp, Y = (y - oy) * ppp;
+      if (X + ppp > 0 && X < OW && Y + ppp > 0 && Y < OH) { octx.strokeStyle = "#c9a96e"; octx.lineWidth = 3; octx.strokeRect(X + 1.5, Y + 1.5, Math.max(6, ppp) - 3, Math.max(6, ppp) - 3); }
+    }
+    drawLogos(ox, oy, ppp);
+  }
+  /* grids: at the job level one solid faint square per patch; above it, dotted lines every 2^j patches with the
+   * spacing kept at 32 px or more, and a slightly stronger line every 4 of those, so finer grids come into sight as you zoom */
+  function gridLines(spacing, ox, oy, ppp, style) {
+    octx.save(); Object.assign(octx, style); octx.beginPath();
+    for (let gx = Math.ceil(ox / spacing) * spacing; gx <= ox + OW / ppp; gx += spacing) { const q = Math.round((gx - ox) * ppp) + 0.5; octx.moveTo(q, 0); octx.lineTo(q, OH); }
+    for (let gy = Math.ceil(oy / spacing) * spacing; gy <= oy + OH / ppp; gy += spacing) { const q = Math.round((gy - oy) * ppp) + 0.5; octx.moveTo(0, q); octx.lineTo(OW, q); }
+    octx.stroke(); octx.restore();
+  }
+  function drawGrids(ox, oy, vw, ppp) {
+    if (ppp >= 8) { gridLines(1, ox, oy, ppp, { strokeStyle: "rgba(255,255,255,0.12)", lineWidth: 1 }); octx.setLineDash([]); }
+    let fine = 1; while (fine * ppp < 32) fine *= 2;   // smallest power-of-two spacing at least 32 px
+    if (fine > 1) { octx.setLineDash([3, 5]); gridLines(fine, ox, oy, ppp, { strokeStyle: "rgba(255,255,255,0.10)", lineWidth: 1 }); octx.setLineDash([]); }
+    if (fine * 4 < vw) { octx.setLineDash([6, 4]); gridLines(fine * 4, ox, oy, ppp, { strokeStyle: "rgba(255,255,255,0.16)", lineWidth: 1 }); octx.setLineDash([]); }
+  }
+  /* The mining cycle, per square (seeded by patch index so squares differ): dock at the square's corner ->
+   * fly to the crystal at some angle -> mine with sparks -> fly back carrying a chunk -> next angle.
+   * Runs only while squares with a harvester are on screen and big enough. */
+  const CYCLE = { fly: 1.2, mine: 2.6, back: 1.2, dock: 0.5 };
+  const CYCLE_T = CYCLE.fly + CYCLE.mine + CYCLE.back + CYCLE.dock;
+  const hash = (k) => { let x = (k * 2654435761) % 4294967296; x ^= x >>> 13; x = (x * 1274126177) % 4294967296; return (x >>> 0) / 4294967296; };
+  function harvesterPose(k, t) {   // returns {x, y, angle, state, carrying, mining, tipAngle} in square units (0..1), crystal at the centre
+    const seed = hash(k), speed = theme.harvestSpeed, tt = (t * speed + seed * CYCLE_T * 4);
+    const cycle = Math.floor(tt / CYCLE_T), u = tt - cycle * CYCLE_T;
+    const dockA = seed * Math.PI * 2, dock = [0.5 + 0.42 * Math.cos(dockA), 0.5 + 0.42 * Math.sin(dockA)];   // the square's "base" corner
+    const mineA = dockA + 2.399963 * (cycle + 1) + hash(k + 1000) * 0.7;                                      // golden-angle steps: new angle each trip
+    const R = (Math.sqrt(theme.crystalArea) * 0.55 + 0.14) * 0.8;
+    const spot = [0.5 + R * Math.cos(mineA), 0.5 + R * Math.sin(mineA)], face = Math.atan2(0.5 - spot[1], 0.5 - spot[0]);
+    const ease = (q) => q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, lerp = (a, b, q) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
+    if (u < CYCLE.fly) { const q = ease(u / CYCLE.fly), p = lerp(dock, spot, q); return { x: p[0], y: p[1], angle: Math.atan2(spot[1] - dock[1], spot[0] - dock[0]) * (1 - q) + face * q, state: "move", carrying: false, mining: false }; }
+    if (u < CYCLE.fly + CYCLE.mine) { const m = u - CYCLE.fly; return { x: spot[0] + Math.sin(m * 31) * 0.003, y: spot[1] + Math.cos(m * 27) * 0.003, angle: face, state: "mine", carrying: false, mining: true }; }
+    if (u < CYCLE.fly + CYCLE.mine + CYCLE.back) { const q = ease((u - CYCLE.fly - CYCLE.mine) / CYCLE.back), p = lerp(spot, dock, q); return { x: p[0], y: p[1], angle: Math.atan2(dock[1] - spot[1], dock[0] - spot[0]), state: "move", carrying: true, mining: false }; }
+    return { x: dock[0], y: dock[1], angle: dockA + Math.PI, state: "idle", carrying: false, mining: false };
+  }
+  let animFrame = null;
+  function scheduleAnim() { if (animFrame) return; animFrame = requestAnimationFrame(animTick); }
+  function animTick(ts) {
+    animFrame = null; actx.clearRect(0, 0, OW, OH);
+    const vd = viewData; if (!vd || vd.cell !== 1) return;
+    const ppp = OW / view.w; if (ppp < 40) return;   // zoom levels give squares of ~30, 43, 60 px: miners from 43
+    const t = ts / 1000, L = ppp * 0.31, sparkSize = ppp * 0.07; let any = false;
+    for (let r = 0; r < vd.rows; r++) for (let c = 0; c < vd.cols; c++) {
+      const i = r * vd.cols + c, gx = vd.x + c, gy = vd.y + r;
+      if (gx >= GW || gy >= GH) continue;
+      const k = xy2d(gx, gy); if (k >= totalPatches) continue;
+      const unmined = vd.doneA[i] + vd.doneB[i] < (vd.cap ? vd.cap[i] : 2 * patchSize), working = (vd.active ? vd.active[i] : vd.working ? vd.working[i] : vd.reserved[i]) > 0 && unmined;   // miners only while the job is sending results
+      if (!(working || (theme.harvestEverywhere && unmined))) continue;
+      const x0 = (gx - view.x) * ppp, y0 = (gy - view.y) * ppp; if (x0 > OW || y0 > OH || x0 + ppp < 0 || y0 + ppp < 0) continue;
+      any = true;
+      const pose = harvesterPose(k, t);
+      actx.save(); actx.translate(x0 + pose.x * ppp, y0 + pose.y * ppp);
+      theme.harvester(actx, L, pose.state === "idle" ? "mine" : pose.state, pose.carrying, pose.state === "idle" ? 0 : t + k, pose.angle);   // parked: a still frame, no thrusters
+      actx.restore();
+    }
+    if (any) animFrame = requestAnimationFrame(animTick);
+  }
+  /* zoom scale: ticks for each power-of-two level from the whole space down to MIN_W */
+  const ZSTEP = Math.SQRT2;   // zoom factor per step: twice as many levels as doubling
+  const levels = () => { const out = []; for (let s = GW; s >= MIN_W * 0.999; s /= ZSTEP) out.push(s); return out; };
+  const nearestLevel = (w) => levels().reduce((best, l) => Math.abs(Math.log(l / w)) < Math.abs(Math.log(best / w)) ? l : best);
+  function updateZoomScale() {
+    const L = levels(), scale = $("zoomscale"), n = L.length;
+    scale.querySelectorAll(".tick").forEach(t => t.remove());
+    L.forEach((s, i) => { const t = document.createElement("div"); t.className = "tick"; t.style.left = (i / Math.max(1, n - 1) * 100) + "%"; scale.appendChild(t); });
+    const idx = L.indexOf(nearestLevel(view.w)); $("zoomknob").style.left = (Math.max(0, idx) / Math.max(1, n - 1) * 100) + "%";
+  }
+  $("zoomscale").addEventListener("click", (ev) => {
+    const L = levels(), rect = $("zoomscale").getBoundingClientRect(), i = Math.round((ev.clientX - rect.left) / rect.width * (L.length - 1));
+    setZoom(L[Math.max(0, Math.min(L.length - 1, i))], view.x + view.w / 2, view.y + view.w / aspect() / 2);
+  });
+  $("z-reset").addEventListener("click", () => { view = { x: 0, y: 0, w: GW }; drawMap(); });
+  function setZoom(w, ax, ay) {   // keep the patch under (ax, ay) where it is
+    w = nearestLevel(Math.max(MIN_W, Math.min(GW, w))); if (Math.abs(w - view.w) < 1e-9) return;
+    const fx = (ax - view.x) / view.w, fy = (ay - view.y) / (view.w / aspect());
+    view = { w, x: ax - fx * w, y: ay - fy * w / aspect() }; clampView(); drawMap();
+  }
+  function patchAt(ev) {   // patch coordinates under the pointer
+    const rect = canvas.getBoundingClientRect();
+    return [view.x + (ev.clientX - rect.left) / rect.width * view.w, view.y + (ev.clientY - rect.top) / rect.height * view.w / aspect()];
+  }
+  let wheelAcc = 0, wheelAt = 0;   // trackpads fire many small deltas: one step per ~80 units, at most every 180 ms
+  canvas.addEventListener("wheel", (ev) => {
+    ev.preventDefault(); wheelAcc += ev.deltaMode === 1 ? ev.deltaY * 40 : ev.deltaY;
+    const now = performance.now(); if (Math.abs(wheelAcc) < 80 || now - wheelAt < 180) return;
+    const dir = wheelAcc < 0 ? 1 : -1; wheelAcc = 0; wheelAt = now;
+    const [ax, ay] = patchAt(ev); setZoom(dir > 0 ? view.w / ZSTEP : view.w * ZSTEP, ax, ay);
+  }, { passive: false });
+  let drag = null;   // drag to pan; a click (little movement) selects
+  canvas.addEventListener("mousedown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y, moved: false }; canvas.classList.add("dragging"); });
+  window.addEventListener("mousemove", (ev) => {
+    if (drag) {
+      const rect = canvas.getBoundingClientRect(), dx = (ev.clientX - drag.x) / rect.width * view.w, dy = (ev.clientY - drag.y) / rect.height * view.w / aspect();
+      if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > 4) drag.moved = true;
+      view.x = drag.vx - dx; view.y = drag.vy - dy; clampView(); drawMap(false);
+      if (!drag.timer) drag.timer = setTimeout(() => { if (drag) drag.timer = null; drawMap(true); }, 120);
+      return;
+    }
+    clearTimeout(hoverTimer);
+    if (ev.target !== canvas) { $("tip").hidden = true; return; }   // the tooltip only lives over the map
+    hoverTimer = setTimeout(() => showTip(ev), 120);
+  });
+  window.addEventListener("mouseup", (ev) => {
+    if (!drag) return; 
+    const moved = drag.moved; 
+    canvas.classList.remove("dragging"); 
+    drag = null;
+    if (moved) { drawMap(true); return; }
+    const [ax, ay] = patchAt(ev), cell = cellFor(view.w);
+    if (cell > 1 || OW / view.w < 16) { 
+      setZoom(view.w / ZSTEP, ax, ay); 
+      return; 
+    }   // not at the square level yet: zoom toward the click
+    const cx = Math.floor(ax), cy = Math.floor(ay); 
+    if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) return;
+    const k = xy2d(cx, cy); 
+    if (k >= totalPatches) return;
+    if (selected.has(k)) selected.delete(k); else selected.add(k);
+    updateSelection(); 
+    drawOverlay();
+  });
+  canvas.addEventListener("mouseleave", () => { clearTimeout(hoverTimer); $("tip").hidden = true; });
+  function placeTip(ev) { const tip = $("tip"); tip.hidden = false; const x = ev.clientX + 16, y = ev.clientY + 16; tip.style.left = Math.min(x, window.innerWidth - tip.offsetWidth - 10) + "px"; tip.style.top = Math.min(y, window.innerHeight - tip.offsetHeight - 10) + "px"; }
+  async function showTip(ev) {
+    if (!viewData) return;
+    const [ax, ay] = patchAt(ev), cell = viewData.cell, cx = Math.floor(ax / cell) * cell, cy = Math.floor(ay / cell) * cell;
+    if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) { $("tip").hidden = true; return; }
+    const d0 = Math.floor(xy2d(cx, cy) / (cell * cell)) * cell * cell; if (d0 >= totalPatches) { $("tip").hidden = true; return; }
+    const tip = $("tip");
+    if (cell > 1) {
+      const i = (cy - viewData.y) / cell * viewData.cols + (cx - viewData.x) / cell, span = cell * cell;
+      tip.innerHTML = `<b>patches ${d0.toLocaleString()} to ${Math.min(totalPatches, d0 + span).toLocaleString()}</b><br>${viewData.doneA[i]} of ${viewData.cap ? viewData.cap[i] : span * patchSize} slices searched<br>${Math.round(viewData.recA[i]).toLocaleString()} candidates${viewData.working && viewData.working[i] ? `, ${viewData.working[i]} being searched` : ""}`;
+      placeTip(ev); return;
+    }
+    try {
+      const p = await get(`${R0}/patch?k=${d0}`), s = p.sides, r = p.reservation;
+      const a = s.A || {}, sideLine = `${p.slice ? fmtPlain(p.slice.states) : "?"} compressed sequences<br>${a.done ? `searched: ${Math.round(a.recA).toLocaleString()} candidates` : "not searched yet"}`;
+      tip.innerHTML = `<b>patch ${d0.toLocaleString()}</b><br>${sideLine}<br>${r ? `${r.who || "anonymous"}${r.payer ? ` · ${short(r.payer)}` : ""}${r.job ? ` · job ${r.job.slice(0, 8)}…` : ""}` : "free"}`;
+      placeTip(ev);
+    } catch (e) {}
+  }
+  function updateSelection() {
+    const list = [...selected].sort((a, b) => a - b);
+    const runs = []; for (const k of list) { const r = runs[runs.length - 1]; if (r && k === r[1] + 1) r[1] = k; else runs.push([k, k]); }
+    if (document.activeElement !== $("x-patch")) $("x-patch").value = runs.map(([a, b]) => a === b ? a : b === a + 1 ? `${a}, ${b}` : `${a}-${b}`).join(", ");   // never rewrite what is being typed
+    $("x-launch").disabled = full;   // always clickable: a click with something missing points at it 
+    if (list.length) $("x-patch").classList.remove("missing");
+    estimate();
+  }
+  /* typed patch numbers, separated by commas, spaces or semicolons. Entering them selects those patches and
+   * brings the first one into view. */
+  function parsePatches(text) {
+    const good = [], bad = [];
+    for (let chunk of text.split(/[\s;]+/)) {
+      chunk = chunk.replace(/^,+|,+$/g, ""); if (!chunk) continue;
+      const parts = chunk.split(",").filter(Boolean);
+      for (const t of parts) {
+        const r = /^(\d+)-(\d+)$/.exec(t);   // a range, both ends included
+        if (r && +r[1] <= +r[2] && +r[2] < totalPatches && +r[2] - +r[1] < 20000) { for (let k = +r[1]; k <= +r[2]; k++) good.push(k); continue; }
+        const k = /^\d+$/.test(t) ? Number(t) : NaN; if (Number.isSafeInteger(k) && k < totalPatches) good.push(k); else bad.push(t);
+      }
+    }
+    return { good, bad };
+  }
+  function applyTypedPatches() {
+    const { good, bad } = parsePatches($("x-patch").value);
+    $("x-patch").classList.toggle("missing", bad.length > 0);
+    $("x-patch").title = bad.length ? `Not a patch number here: ${bad.join(", ")} (patches are 0 to ${totalPatches - 1})` : "Patch numbers or ranges (600-900), separated by commas or spaces";
+    if (bad.length) return;
+    selected.clear(); for (const k of good) selected.add(k);
+    if (good.length) { const [x, y] = d2xy(good[0]); view.w = Math.min(view.w, 16); view.x = x + 0.5 - view.w / 2; view.y = y + 0.5 - view.w / aspect() / 2; clampView(); }
+    $("x-patch").blur(); updateSelection(); drawMap();
+  }
+  $("x-patch").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); applyTypedPatches(); } });
+  $("x-patch").addEventListener("change", applyTypedPatches);
+  /* sponsor everything: every patch nobody holds and nobody has finished, from the relay */
+  $("x-all").addEventListener("click", async () => {
+    const btn = $("x-all"); btn.disabled = true; const label = btn.textContent; btn.textContent = "Loading…";
+    try {
+      const { patches } = await get(`${R0}/free?count=${totalPatches}`);
+      selected.clear(); for (const k of patches) selected.add(k);
+      updateSelection(); drawMap();
+      if (!patches.length) $("x-estimate").textContent = "Every patch is searched or reserved right now.";
+    } catch (e) { $("x-estimate").textContent = "Could not load the free patches; try again in a moment."; }
+    btn.disabled = false; btn.textContent = label;
+  });
+  $("x-clear").addEventListener("click", () => { selected.clear(); updateSelection(); drawMap(); });
+  /* logos: an explored square shows its owner's logo; an aligned block of explored squares with the same owner shows one bigger logo */
+  const logoImgs = new Map();
+  function logoImg(id) { 
+    if (!logoImgs.has(id)) { 
+      const im = new Image(); 
+      im.onload = () => drawOverlay(); 
+      im.src = `${R0}/logo?id=${id}`; 
+      logoImgs.set(id, im); 
+    } return logoImgs.get(id); 
+  }
+  /* each logo rendered once per drawn size: SVGs stay sharp at every zoom without re-rendering every frame */
+  const rasters = new Map(), RASTER_BUDGET = 16e6;   // pixels kept across all cached sizes
+  let rasterPixels = 0;
+  function logoRaster(id, im, w, h) {
+    const W = Math.ceil(w), H = Math.ceil(h), px = W * H;
+    if (px > 2e6) return im;   // very large: draw the image itself rather than keep a huge canvas
+    const key = `${id}|${W}x${H}`; let c = rasters.get(key);
+    if (c) { rasters.delete(key); rasters.set(key, c); return c; }   // most recently used last
+    c = document.createElement("canvas"); c.width = W; c.height = H;
+    c.getContext("2d").drawImage(im, 0, 0, W, H);
+    rasters.set(key, c); rasterPixels += px;
+    for (const [k, v] of rasters) { if (rasterPixels <= RASTER_BUDGET) break; rasters.delete(k); rasterPixels -= v.width * v.height; v.width = v.height = 0; }
+    return c;
+  }
+  function drawLogos(ox, oy, ppp) {
+    const vd = viewData; 
+    if (!vd || vd.cell !== 1 || ppp < 16 || !vd.owner) return;
+    const cellAt = (gx, gy) => { 
+      const c = gx - vd.x, r = gy - vd.y; 
+      return c >= 0 && r >= 0 && c < vd.cols && r < vd.rows ? r * vd.cols + c : -1;
+    };
+    const explored = (i) => { 
+      if (i < 0) return false; 
+      const cap = vd.cap ? vd.cap[i] : 2 * patchSize; return cap > 0 && vd.doneA[i] + vd.doneB[i] >= cap && !!vd.owner[i];
+    };
+    const covered = new Set();
+    for (let size = 16; size >= 1; size--) {   // largest square blocks first, at any position
+      for (let gy = vd.y - size + 1; gy < vd.y + vd.rows; gy++) for (let gx = vd.x - size + 1; gx < vd.x + vd.cols; gx++) {
+        const i0 = cellAt(gx, gy); if (!explored(i0)) continue;
+        let ok = true, logo = vd.logo[i0];
+        for (let dy = 0; dy < size && ok; dy++) for (let dx = 0; dx < size; dx++) { 
+          const i = cellAt(gx + dx, gy + dy); 
+          if (!explored(i) || vd.owner[i] !== vd.owner[i0] || covered.has(i)) { ok = false; break; } if (!logo && vd.logo[i]) logo = vd.logo[i]; 
+        }
+        if (!ok || !logo) continue;
+        for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) covered.add(cellAt(gx + dx, gy + dy));
+        const im = logoImg(logo); 
+        if (!im.complete || !im.naturalWidth) continue;
+        const X = (gx - ox) * ppp, Y = (gy - oy) * ppp, W = size * ppp, pad = W * 0.08;
+        const ar = im.naturalWidth / im.naturalHeight; 
+        let w = W - 2 * pad, h = w / ar; 
+        if (h > W - 2 * pad) { 
+          h = W - 2 * pad;
+          w = h * ar;
+        }
+        octx.globalAlpha = 0.92;
+        octx.drawImage(logoRaster(logo, im, w * PR, h * PR), X + (W - w) / 2, Y + (W - h) / 2, w, h);
+        octx.globalAlpha = 1;
+      }
+    }
+  }
+
+  /* ---------- explore: reserve the patch and deploy it from this browser ---------- */
+  const LEN = 153;
+  const SLICE_PAYMENT_OFFER = 6.1;   // DCC per slice: measured mean CPU-seconds per census slice (611) / 100
+  const CORE_RATE = 2e8, GPU_SECS = 15;   // census: compressed sequences per second per core (most cut early by the spectral bound); GPU: seconds per slice on an Apple M-series laptop
+  let planStates = null;   // compressed sequences per slice, from the relay's plan
+  get(R0 + "/plan").then(pl => { planStates = pl.states; estimate(); }).catch(() => {});
+  const fmtPlain = (x) => fmt(x).replace("<small>", " ").replace("</small>", "");
+  const log = (m) => { 
+    const el = $("x-log"); 
+    el.hidden = false; 
+    el.textContent += m + "\n"; 
+    el.scrollTop = el.scrollHeight; 
+  };
+  const estimate = () => { 
+    if (full) { $("x-estimate").textContent = "The search is at capacity right now. Try again in a few minutes."; return; }
+    if (!selected.size) { $("x-estimate").textContent = `${SLICE_PAYMENT_OFFER} DCC per slice`; return; }
+    const max = (status && status.maxPatches) || 64;
+    if (selected.size > max) { $("x-estimate").textContent = `${selected.size} patches selected; one job takes at most ${max}`; return; }
+    const ks = [...selected], n = ks.length * patchSize, lifts = planStates ? ks.reduce((t, k) => t + (planStates[k] || 0), 0) : n * 1.2e11;
+    const gpu = $("x-gpu").value === "gpu", mins = gpu ? n * GPU_SECS / 60 : lifts / CORE_RATE / 60;
+    const t = mins < 90 ? `${Math.max(1, Math.round(mins))} ${gpu ? "GPU" : "core"}-minute${Math.round(mins) > 1 ? "s" : ""}` : `${(mins / 60).toFixed(1)} ${gpu ? "GPU" : "core"}-hours`;
+    $("x-estimate").textContent = `${n} slice${n > 1 ? "s" : ""}, ${fmtPlain(lifts)} sequences, about ${t}, ${(n * SLICE_PAYMENT_OFFER).toFixed(2)} DCC`;
+  };
+  $("x-gpu").addEventListener("input", estimate); estimate();
+  async function post(url, obj) { 
+    const r = await fetchRetry(url, { 
+      method: "POST", 
+      headers: { "Content-Type": "application/json" }, 
+      body: JSON.stringify(obj) 
+    }, false); 
+    const j = await r.json(); 
+    if (!r.ok) throw new Error(j.error || r.statusText); return j; 
+  }
+  async function workFunction() {   // fetched from the relay so browsers always deploy the relay's version
+    const src = await (await fetchRetry(R0 + "/workfn", { cache: "no-store" }, true)).text();
+    if (!src) throw new Error("relay has no work function (survivors not loaded)");
+    return (0, eval)("(" + src + ")");
+  }
+  const store = { 
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, 
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } 
+  };
+  $("x-who").value = store.get("lp153.who") || "";
+  $("x-who").addEventListener("input", () => store.set("lp153.who", $("x-who").value.trim()));
+  async function reserveSelected(who) { return post(R0 + "/reserve", { patches: [...selected], who }); }
+  /* optional logo: downscaled in the browser to at most 192 px, PNG data URL */
+  let logoData = store.get("lp153.logo");
+  const showLogo = () => { 
+    $("x-logo-btn").textContent = logoData ? "Change" : "Select"; 
+    $("x-logo-box").hidden = !logoData; 
+    if (logoData) $("x-logo-prev").src = logoData; 
+  };
+  showLogo();
+  $("x-logo-btn").addEventListener("click", () => $("x-logo").click());
+  $("x-logo").addEventListener("change", () => {
+    const f = $("x-logo").files[0]; 
+    if (!f) return;
+    const keep = (data) => { logoData = data; store.set("lp153.logo", logoData); showLogo(); };
+    if (f.type === "image/svg+xml" || /\.svg$/i.test(f.name)) {   // kept as vector; the relay checks it is safe to show
+      if (f.size > 100 * 1024) return log("SVG logo too large (100 KB at most)");
+      f.text().then(async (text) => {
+        const data = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(text)));
+        try { await post(R0 + "/logo-check", { logo: data }); keep(data); } catch (e) { log("logo not usable: " + e.message); }
+      });
+      return;
+    }
+    const im = new Image(); 
+    im.onload = () => { 
+      const m = 512, sc = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc);
+      c.height = Math.round(im.height * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      keep(c.toDataURL("image/png"));
+      URL.revokeObjectURL(im.src);
+    };
+    im.src = URL.createObjectURL(f);
+  });
+  /* the scheduler's description column is short: name 4 patches at most */
+  function describe(patches, who) {
+    const shown = patches.slice(0, 4).join(" "), more = patches.length - 4;
+    return `patch${patches.length > 1 ? "es" : ""} ${shown}${more > 0 ? ` and ${more} more` : ""}${who ? `, by ${who}` : ""}`.slice(0, 200);
+  }
+  /* everything a deploy needs; missing fields are outlined and the first one is brought into view */
+  function missingFields() {
+    const missing = [];
+    if (!selected.size) missing.push($("x-patch"));
+    if (!$("x-who").value.trim()) missing.push($("x-who"));
+    for (const el of [$("x-patch"), $("x-who")]) el.classList.toggle("missing", missing.includes(el));
+    if (missing.length) { $("explore").scrollIntoView({ behavior: "smooth", block: "center" }); if (missing[0] === $("x-who")) setTimeout(() => $("x-who").focus({ preventScroll: true }), 350); }
+    return missing.length > 0;
+  }
+  $("x-who").addEventListener("input", () => $("x-who").classList.toggle("missing", false));
+  async function deploy() {
+    if (missingFields()) return;
+    const max = (status && status.maxPatches) || 64;
+    if (selected.size > max) { log(`${selected.size} patches selected; one job takes at most ${max}. Deploy them in parts.`); return; }
+    const gpu = $("x-gpu").value === "gpu", who = $("x-who").value.trim();
+    $("x-launch").disabled = true;
+    let rsv = null, accepted = false;
+    try {
+      if (typeof dcp === "undefined") throw new Error("dcp-client did not load");
+      rsv = await reserveSelected(who);
+      log(`reserved patch${rsv.patches.length > 1 ? "es" : ""} ${rsv.patches.map(k => k.toLocaleString()).join(", ")} (${rsv.slices.length} slices)`);
+      if (logoData) await post(R0 + "/reservation", { id: rsv.id, token: rsv.token, logo: logoData }).then(() => log("logo stored; it will fill these squares once they are searched")).catch(e => log("logo not stored: " + e.message));
+      
+      /* JOB CREATION API KEY */
+      if (!dcp.identity.check()) {
+        await dcp.identity.set(
+          '0x9e8d1a65da6c22eb15dc51977e3ad88c8cec546f39afc78feb029130b5e4cfc0'
+        );
+      }
+
+      /* WORK FUNCTION */
+      const workFn = await workFunction();
+      
+      /* JOB ID AND PAYER, RECORDED ON THE RESERVATION */
+      const record = (fields) => post(R0 + "/reservation", Object.assign({ id: rsv.id, token: rsv.token }, fields)).catch(() => {});
+      
+      /* JOB */
+      const job = dcp.compute.for(rsv.slices, workFn, [LEN, gpu ? "gpu" : "cpu"]);
+      
+      /* PUBLIC INFO */
+      job.public = { 
+        name: '💎 Legendre pairs 153', 
+        description: describe(rsv.patches, who), 
+        link: location.origin + location.pathname 
+      };
+
+      /* REMOTE RESULTS */
+      job.setResultStorage(`${R0}/result`, { elementType: "lp153", token: rsv.token });
+      
+      /* REQUIREMENTS */
+      if (gpu) job.requirements.environment = { webgpu: true };
+
+      /* COMPUTE GROUPS*/
+      { 
+        const [attachKey, attachSecret] = (params.get("group") || "legendre153:jointhehunt").split(":");   // ?group=key[:secret] overrides
+        job.computeGroups = [attachSecret ? { attachKey, attachSecret } : { attachKey }]; 
+        log(`compute group ${attachKey}`); 
+      }
+      
+      /* EVENTS */
+      job.on("accepted", async () => {
+        let payer = ""; try { const ks = job.paymentAccountKeystore; payer = ks && ks.address ? String(ks.address) : ""; } catch (e) {}
+        let price; try { price = SLICE_PAYMENT_OFFER; } catch (e) {}
+        log(`job ${job.id} accepted${payer ? `, paid by ${payer}` : ""}; slices are being distributed`); 
+        accepted = true; 
+        selected.clear(); 
+        updateSelection(); 
+        drawMap(); 
+        await record(Object.assign({ job: job.id, payer }, isFinite(price) ? { price } : {}));
+      });
+      const release = (why) => post(R0 + "/release", { id: rsv.id, token: rsv.token, reason: why }).then(() => log(`unfinished squares released (${why})`)).catch(() => {});
+      job.on("error", (e) => { log("job error: " + (e.message || JSON.stringify(e))); });
+      job.on("cancel", () => release("cancelled"));
+      job.on("readystatechange", (s) => log("state: " + s));
+      
+      /* EXEC */
+      log("deploying; your DCP wallet will ask you to choose the account that pays…");
+      await job.exec(SLICE_PAYMENT_OFFER);
+      log("job finished; every slice reported to the relay.");
+      drawMap();
+    } catch (e) {
+      log(/at capacity/.test(e.message || "") ? "The search is at capacity right now; nothing was reserved or paid. Try again in a few minutes." : "failed: " + (e.message || e)); 
+      if (rsv && !accepted) post(R0 + "/release", { id: rsv.id, token: rsv.token, reason: "failed" }).catch(() => {});
+    }
+    finally { 
+      $("x-launch").disabled = full; 
+    }
+  }
+  window.__lp = { d2xy: (k) => d2xy(k), setView: (x, y, w) => { 
+      view = { x, y, w }; 
+      clampView(); 
+      drawMap(); 
+    }, get view() { 
+      return view; 
+    }, get wheel() { 
+      return wheelAcc; 
+    } 
+  };   // for tests
+  $("x-launch").addEventListener("click", () => deploy());
+
+  refresh(); 
+  setInterval(refresh, 15000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "dcp-legendre-pairs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A crowd-sourced, crowd-funded search for Legendre pairs of length 153 on DCP",
+  "license": "MIT",
+  "author": "Dan Desjardins <dan@distributive.network>",
+  "repository": "github:dan-distributive/dcp-legendre-pairs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "make -C search",
+    "test": "make -C search census-test",
+    "relay": "MODE=census PORT=8090 TOKEN=${TOKEN:-dev} node search/relay/server.js",
+    "web": "python3 -m http.server 8080 --bind 127.0.0.1 --directory web"
+  },
+  "dependencies": { "dcp-client": "^5.9.0" },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

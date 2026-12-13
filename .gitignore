@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.bak*
+*.log
+*.env
+search/lp9c
+search/lp9p
+search/pairs13*.txt
+search/relay/data/
+data/
